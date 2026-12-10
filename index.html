@@ -51,7 +51,10 @@ td input{width:100%}
 <input id="tName" placeholder="名稱（例：第一次發酵）" style="flex:2">
 <input id="tMin" type="number" min="0" step="1" placeholder="分" style="width:70px">
 <input id="tSec" type="number" min="0" max="59" step="1" placeholder="秒" style="width:70px">
-<button class="b" id="tAdd">新增計時器</button></div>
+<button class="b" id="tAdd">新增計時器</button><button class="b" id="tIos" style="background:var(--butter);color:#1F2A44">用 iPhone 計時器</button></div>
+<details style="margin-top:10px"><summary class="muted">iPhone 捷徑設定</summary>
+<div class="row" style="margin-top:8px"><label>捷徑名稱 <input id="scName" value="烘焙計時" style="width:140px"></label></div>
+<p class="muted">要和「捷徑」App 裡建立的名稱完全相同。</p></details>
 <p class="muted">可同時開多個計時器，時間到會響鈴（請先點一下頁面讓瀏覽器允許聲音）。</p></div>
 <div id="tList"></div>
 </section>
@@ -65,7 +68,7 @@ td input{width:100%}
 <div class="row"><label>溫度 <input id="fT2" type="number" step="0.5" value="25" style="width:75px"> °C</label></div>
 <div class="row" style="margin-top:8px"><label>想發到 <input id="fS2" type="number" step="0.1" value="1.5" style="width:75px"> 倍大</label></div></div>
 <div class="box"><p class="muted" style="margin-top:0">預估所需時間</p><p class="big" id="fR" style="margin:0"></p><p class="muted" id="fNote"></p>
-<div class="row"><button class="b" id="fAdd">用最短時間加入計時器</button></div>
+<div class="row"><button class="b" id="fAdd">用最短時間加入計時器</button><button class="b" id="fIos" style="background:var(--butter);color:#1F2A44">用 iPhone 計時器</button></div>
 <details style="margin-top:12px"><summary class="muted">進階：溫度敏感度</summary>
 <div class="row" style="margin-top:8px"><label>溫度每差 <input id="fK" type="number" step="0.5" value="8" style="width:70px"> °C，時間差一倍</label></div>
 <p class="muted">一般酵母約 8°C；若你的實際經驗比預估快或慢，可以調這個數字校正。</p></details></div>
@@ -130,6 +133,12 @@ let ac;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioCo
 g.gain.setValueAtTime(.3,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3);});}catch(e){}}
 document.addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},{once:true});
 
+// iPhone 捷徑計時
+const scEl=document.getElementById('scName');scEl.value=load('bk-sc','烘焙計時');scEl.oninput=()=>save('bk-sc',scEl.value.trim());
+function iosTimer(sec){sec=Math.round(sec);if(sec<1)return;
+location.href='shortcuts://run-shortcut?name='+encodeURIComponent(scEl.value.trim()||'烘焙計時')+'&input=text&text='+sec;}
+document.getElementById('tIos').onclick=()=>{const m=+document.getElementById('tMin').value||0,s=+document.getElementById('tSec').value||0;iosTimer(m*60+s)};
+
 // 計時器
 let timers=[];const tList=document.getElementById('tList');
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
@@ -140,10 +149,11 @@ document.getElementById('tName').value='';renderT();};
 function renderT(){tList.innerHTML='';if(!timers.length){tList.innerHTML='<p class="muted">還沒有計時器，輸入名稱和時間後按「新增計時器」。</p>';return}
 timers.forEach(t=>{const d=document.createElement('div');d.className='box t'+(t.done?' done':'');d.id='t'+t.id;
 d.innerHTML=`<span class="name"></span><span class="time">${fmt(t.left)}</span>
-<button class="b" data-a="go">${t.end?'暫停':(t.done?'完成':'開始')}</button><button class="b g" data-a="re">重設</button><button class="b g" data-a="del">刪除</button>`;
+<button class="b" data-a="go">${t.end?'暫停':(t.done?'完成':'開始')}</button><button class="b g" data-a="ios">iPhone</button><button class="b g" data-a="re">重設</button><button class="b g" data-a="del">刪除</button>`;
 d.querySelector('.name').textContent=t.name;
 d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
 if(a==='go'&&!t.done){if(t.end){t.left=(t.end-Date.now())/1000;t.end=null}else t.end=Date.now()+t.left*1000}
+if(a==='ios'){iosTimer(t.end?(t.end-Date.now())/1000:t.left);return}
 if(a==='re'){t.left=t.total;t.end=null;t.done=false}
 if(a==='del')timers=timers.filter(x=>x!==t);renderT();};tList.appendChild(d);});}
 setInterval(()=>{timers.forEach(t=>{if(!t.end)return;t.left=(t.end-Date.now())/1000;
@@ -167,6 +177,7 @@ if(t2>35)n+=' 溫度高於 35°C，容易發過頭或產生酸味，建議降溫
 N.textContent=n;save('bk-ferm',['fT1','fA','fB','fU','fS1','fT2','fS2','fK'].map(id=>document.getElementById(id).value));}
 (load('bk-ferm',null)||[]).forEach((v,i)=>{document.getElementById(['fT1','fA','fB','fU','fS1','fT2','fS2','fK'][i]).value=v});
 ['fT1','fA','fB','fU','fS1','fT2','fS2','fK'].forEach(id=>document.getElementById(id).addEventListener('input',ferm));
+document.getElementById('fIos').onclick=()=>{if(fMin)iosTimer(fMin*60)};
 document.getElementById('fAdd').onclick=()=>{if(!fMin)return;const s=Math.round(fMin*60);
 timers.push({id:Date.now(),name:'發酵（'+fv('fT2')+'°C，到 '+fv('fS2')+' 倍）',total:s,left:s,end:null,done:false});renderT();
 document.querySelector('nav button[data-t=timer]').click();};
