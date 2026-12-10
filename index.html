@@ -1,1 +1,263 @@
-TEST
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>烘焙小幫手</title>
+<style>
+:root{--bg:#EEF3F7;--card:#FFFFFF;--ink:#1F2A44;--muted:#5D6B85;--line:#D3DCE6;--butter:#F2C14E;--oven:#C8553D;--ok:#3E8E6B;color-scheme:light;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root{--bg:#141B2B;--card:#1E2740;--ink:#E8EDF5;--muted:#9AA7C0;--line:#33405E;--butter:#F2C14E;--oven:#E07A62;--ok:#5FB68E;color-scheme:dark}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.55}
+header{padding:20px 16px 8px;max-width:640px;margin:0 auto}
+h1{margin:0;font-size:1.7rem;letter-spacing:.04em}
+header p{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:640px;margin:12px auto 0;padding:0 16px}
+nav button{flex:1 0 auto;white-space:nowrap;padding-left:14px!important;padding-right:14px!important;padding:10px 4px;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;font:inherit;font-weight:600;cursor:pointer}
+nav button[aria-selected=true]{background:var(--butter);border-color:var(--butter);color:#1F2A44}
+main{max-width:640px;margin:0 auto;padding:16px}
+section{display:none}section.on{display:block}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}
+button.b{font:inherit;padding:8px 14px;border:none;border-radius:8px;background:var(--ink);color:var(--card);cursor:pointer;font-weight:600}
+button.g{background:transparent;color:var(--muted);border:1px solid var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--butter);outline-offset:2px}
+.t{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.t .name{flex:1;min-width:120px;font-weight:600}
+.t .time{font-size:2rem;font-variant-numeric:tabular-nums;font-weight:700;min-width:5ch}
+.t.done{border-color:var(--oven)}.t.done .time{color:var(--oven)}
+.muted{color:var(--muted);font-size:.88rem}
+table{width:100%;border-collapse:collapse}
+td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+td input{width:100%}
+.res{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ok)}
+.big{font-size:1.4rem;font-weight:700;color:var(--ok)}
+</style>
+</head>
+<body>
+<header><h1>烘焙小幫手</h1><p>計時、配方換算、單位換算，一頁搞定。</p></header>
+<nav role="tablist">
+<button role="tab" aria-selected="true" data-t="timer">計時器</button>
+<button role="tab" aria-selected="false" data-t="ferm">發酵時間</button>
+<button role="tab" aria-selected="false" data-t="scale">配方換算</button>
+<button role="tab" aria-selected="false" data-t="conv">單位換算</button>
+<button role="tab" aria-selected="false" data-t="cost">成本計算</button>
+</nav>
+<main>
+<section id="timer" class="on">
+<div class="box"><div class="row">
+<input id="tName" placeholder="名稱（例：第一次發酵）" style="flex:2">
+<input id="tMin" type="number" min="0" step="1" placeholder="分" style="width:70px">
+<input id="tSec" type="number" min="0" max="59" step="1" placeholder="秒" style="width:70px">
+<button class="b" id="tAdd">新增計時器</button></div>
+<p class="muted">可同時開多個計時器，時間到會響鈴（請先點一下頁面讓瀏覽器允許聲音）。</p></div>
+<div id="tList"></div>
+</section>
+
+<section id="ferm">
+<div class="box"><h3 style="margin-top:0">配方寫的</h3>
+<div class="row"><label>溫度 <input id="fT1" type="number" step="0.5" value="28" style="width:75px"> °C</label></div>
+<div class="row" style="margin-top:8px"><label>時間 <input id="fA" type="number" step="0.25" value="2" style="width:70px"></label><span>至</span><input id="fB" type="number" step="0.25" value="3" style="width:70px"><select id="fU"><option value="60">小時</option><option value="1">分鐘</option></select></div>
+<div class="row" style="margin-top:8px"><label>發到 <input id="fS1" type="number" step="0.1" value="1.5" style="width:75px"> 倍大</label></div></div>
+<div class="box"><h3 style="margin-top:0">我實際的</h3>
+<div class="row"><label>溫度 <input id="fT2" type="number" step="0.5" value="25" style="width:75px"> °C</label></div>
+<div class="row" style="margin-top:8px"><label>想發到 <input id="fS2" type="number" step="0.1" value="1.5" style="width:75px"> 倍大</label></div></div>
+<div class="box"><p class="muted" style="margin-top:0">預估所需時間</p><p class="big" id="fR" style="margin:0"></p><p class="muted" id="fNote"></p>
+<div class="row"><button class="b" id="fAdd">用最短時間加入計時器</button></div>
+<details style="margin-top:12px"><summary class="muted">進階：溫度敏感度</summary>
+<div class="row" style="margin-top:8px"><label>溫度每差 <input id="fK" type="number" step="0.5" value="8" style="width:70px"> °C，時間差一倍</label></div>
+<p class="muted">一般酵母約 8°C；若你的實際經驗比預估快或慢，可以調這個數字校正。</p></details></div>
+<p class="muted">估算原理：溫度用「每差 8°C 時間差一倍」的經驗法則；膨脹倍數以麵團體積呈指數成長估算。實際仍以麵團狀態（體積、手指測試）為準。</p>
+</section>
+
+<section id="scale">
+<div class="box"><h3 style="margin-top:0">我的配方</h3>
+<div class="row"><select id="rList" style="flex:1"></select><button class="b" id="rLoad">載入</button><button class="b g" id="rDel">刪除</button><button class="b g" id="rNew">新配方</button></div>
+<div class="row" style="margin-top:8px"><input id="rName" placeholder="配方名稱（例：基本吐司）" style="flex:1"><button class="b" id="rSave">儲存配方</button></div>
+<p class="muted" id="rMsg">儲存時會一併記下材料、換算方式和份數；同名會覆蓋更新。</p></div>
+<div class="box">
+<table><thead><tr><th>材料</th><th style="width:28%">原重量 (g)</th><th style="width:24%">換算後</th><th style="width:40px"></th></tr></thead><tbody id="ing"></tbody></table>
+<div class="row" style="margin-top:10px"><button class="b g" id="addIng">新增材料</button></div></div>
+<div class="box"><div class="row">
+<label>換算方式 <select id="mode"><option value="x">倍數</option><option value="total">目標總重</option><option value="pan">圓模尺寸</option></select></label></div>
+<div class="row" id="mX" style="margin-top:10px"><label>倍數 <input id="mult" type="number" step="0.1" value="1" style="width:90px"></label></div>
+<div class="row" id="mT" style="margin-top:10px;display:none"><label>目標總重 (g) <input id="tot" type="number" style="width:110px"></label></div>
+<div class="row" id="mP" style="margin-top:10px;display:none"><label>原模 <input id="p1" type="number" value="6" style="width:70px"> 吋</label><label>新模 <input id="p2" type="number" value="8" style="width:70px"> 吋</label></div>
+<p class="muted" id="info"></p></div>
+</section>
+
+<section id="cost">
+<div class="box"><h3 style="margin-top:0">我的材料（購買資訊）</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>材料／品牌</th><th style="width:22%">包裝 (g)</th><th style="width:20%">價格 (元)</th><th style="width:18%">每克</th><th style="width:40px"></th></tr></thead><tbody id="mat"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="b g" id="addMat">新增材料</button></div>
+<p class="muted">例：細砂糖 1 公斤 50 元 → 包裝填 1000、價格填 50。資料會自動保存。</p></div>
+<div class="box"><h3 style="margin-top:0">這次的用量</h3>
+<div style="overflow-x:auto"><table><thead><tr><th>材料</th><th style="width:24%">用量 (g)</th><th style="width:22%">成本</th><th style="width:40px"></th></tr></thead><tbody id="use"></tbody></table></div>
+<div class="row" style="margin-top:10px"><button class="b g" id="addUse">新增用量</button><button class="b g" id="fromScale">帶入「配方換算」的換算後用量</button></div>
+<label class="row" style="margin-top:10px"><input type="checkbox" id="costLink"> 與配方換算自動連動（改配方、換倍數，成本跟著更新）</label>
+<p class="muted" id="useNote"></p></div>
+<div class="box"><div class="row"><label>這批做成 <input id="pcs" type="number" min="1" value="1" style="width:80px"> 個</label></div>
+<p style="margin:10px 0 0">總成本 <span class="big" id="costTot"></span></p>
+<p style="margin:4px 0 0">每個成本 <span class="big" id="costPer"></span></p></div>
+</section>
+
+<section id="conv">
+<div class="box"><h3 style="margin-top:0">體積 → 重量</h3><div class="row">
+<input id="cv" type="number" value="1" style="width:80px">
+<select id="cu"><option value="1">杯</option><option value="0.0625">大匙</option><option value="0.0208333">小匙</option></select>
+<select id="ci"><option value="120">低筋/中筋麵粉</option><option value="127">高筋麵粉</option><option value="200">細砂糖</option><option value="120">糖粉</option><option value="220">紅糖</option><option value="227">奶油</option><option value="240">牛奶</option><option value="240">水</option><option value="215">植物油</option><option value="340">蜂蜜</option><option value="85">可可粉</option></select></div>
+<p class="big" id="cr"></p><p class="muted">為常見參考值，實際依舀法略有差異，建議用秤。</p></div>
+<div class="box"><h3 style="margin-top:0">溫度</h3><div class="row">
+<label><input id="tc" type="number" value="180" style="width:90px"> °C</label><span>＝</span>
+<label><input id="tf" type="number" style="width:90px"> °F</label></div></div>
+</section>
+</main>
+<script>
+// 分頁
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-selected',x===b));
+document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===b.dataset.t));});
+
+// 儲存
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+
+// 聲音
+let ac;function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+[0,.35,.7].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);
+g.gain.setValueAtTime(.3,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.3);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.3);});}catch(e){}}
+document.addEventListener('click',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}},{once:true});
+
+// 計時器
+let timers=[];const tList=document.getElementById('tList');
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+document.getElementById('tAdd').onclick=()=>{
+const m=+document.getElementById('tMin').value||0,s=+document.getElementById('tSec').value||0,tot=m*60+s;
+if(!tot)return;timers.push({id:Date.now(),name:document.getElementById('tName').value||'計時器',total:tot,left:tot,end:null,done:false});
+document.getElementById('tName').value='';renderT();};
+function renderT(){tList.innerHTML='';if(!timers.length){tList.innerHTML='<p class="muted">還沒有計時器，輸入名稱和時間後按「新增計時器」。</p>';return}
+timers.forEach(t=>{const d=document.createElement('div');d.className='box t'+(t.done?' done':'');d.id='t'+t.id;
+d.innerHTML=`<span class="name"></span><span class="time">${fmt(t.left)}</span>
+<button class="b" data-a="go">${t.end?'暫停':(t.done?'完成':'開始')}</button><button class="b g" data-a="re">重設</button><button class="b g" data-a="del">刪除</button>`;
+d.querySelector('.name').textContent=t.name;
+d.onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+if(a==='go'&&!t.done){if(t.end){t.left=(t.end-Date.now())/1000;t.end=null}else t.end=Date.now()+t.left*1000}
+if(a==='re'){t.left=t.total;t.end=null;t.done=false}
+if(a==='del')timers=timers.filter(x=>x!==t);renderT();};tList.appendChild(d);});}
+setInterval(()=>{timers.forEach(t=>{if(!t.end)return;t.left=(t.end-Date.now())/1000;
+if(t.left<=0){t.left=0;t.end=null;t.done=true;beep();renderT();if(navigator.vibrate)navigator.vibrate([300,150,300]);}
+else{const el=document.querySelector('#t'+t.id+' .time');if(el)el.textContent=fmt(t.left)}});},250);
+renderT();
+
+// 發酵時間
+const fv=id=>+document.getElementById(id).value;
+const hm=m=>{m=Math.round(m);const h=Math.floor(m/60),r=m%60;return h?(h+' 小時'+(r?' '+r+' 分':'')):r+' 分鐘'};
+let fMin=0;
+function ferm(){const u=fv('fU'),a=fv('fA')*u,b=(fv('fB')||fv('fA'))*u,t1=fv('fT1'),t2=fv('fT2'),s1=fv('fS1'),s2=fv('fS2'),k=fv('fK')||8;
+const R=document.getElementById('fR'),N=document.getElementById('fNote');
+if(!a||s1<=1||s2<=1){R.textContent='—';N.textContent='請輸入時間，且倍數要大於 1。';fMin=0;return}
+const ft=Math.pow(2,(t1-t2)/k),fs=Math.log(s2)/Math.log(s1),f=ft*fs;
+fMin=Math.min(a,b)*f;const mx=Math.max(a,b)*f;
+R.textContent=Math.abs(mx-fMin)<1?hm(fMin):hm(fMin)+' ～ '+hm(mx);
+let n=`溫度影響 ×${ft.toFixed(2)}，倍數影響 ×${fs.toFixed(2)}，合計 ×${f.toFixed(2)}。`;
+if(t2<20)n+=' 溫度低於 20°C，酵母會很慢，誤差可能較大。';
+if(t2>35)n+=' 溫度高於 35°C，容易發過頭或產生酸味，建議降溫。';
+N.textContent=n;save('bk-ferm',['fT1','fA','fB','fU','fS1','fT2','fS2','fK'].map(id=>document.getElementById(id).value));}
+(load('bk-ferm',null)||[]).forEach((v,i)=>{document.getElementById(['fT1','fA','fB','fU','fS1','fT2','fS2','fK'][i]).value=v});
+['fT1','fA','fB','fU','fS1','fT2','fS2','fK'].forEach(id=>document.getElementById(id).addEventListener('input',ferm));
+document.getElementById('fAdd').onclick=()=>{if(!fMin)return;const s=Math.round(fMin*60);
+timers.push({id:Date.now(),name:'發酵（'+fv('fT2')+'°C，到 '+fv('fS2')+' 倍）',total:s,left:s,end:null,done:false});renderT();
+document.querySelector('nav button[data-t=timer]').click();};
+ferm();
+
+// 配方換算
+var costReady=false;
+let ings=load('bk-ings',[{n:'高筋麵粉',g:250},{n:'水',g:165},{n:'鹽',g:5},{n:'酵母',g:3}]);
+const tb=document.getElementById('ing');
+function factor(){const md=document.getElementById('mode').value,sum=ings.reduce((a,i)=>a+(+i.g||0),0);
+if(md==='x')return +document.getElementById('mult').value||0;
+if(md==='total'){const t=+document.getElementById('tot').value;return sum&&t?t/sum:1}
+const a=+document.getElementById('p1').value,b=+document.getElementById('p2').value;return a&&b?(b*b)/(a*a):1}
+function calc(){const f=factor(),sum=ings.reduce((a,i)=>a+(+i.g||0),0);
+tb.querySelectorAll('tr').forEach((r,i)=>r.querySelector('.res').textContent=((+ings[i].g||0)*f).toFixed(1)+' g');
+document.getElementById('info').textContent=`原總重 ${sum.toFixed(0)} g，換算後 ${(sum*f).toFixed(0)} g（×${f.toFixed(2)}）`;save('bk-ings',ings);if(costReady&&linkOn())syncCost();}
+function renderI(){tb.innerHTML='';ings.forEach((it,i)=>{const r=document.createElement('tr');
+r.innerHTML=`<td><input></td><td><input type="number" step="0.1"></td><td class="res"></td><td><button class="b g" aria-label="刪除">✕</button></td>`;
+const [n,g]=r.querySelectorAll('input');n.value=it.n;g.value=it.g;
+n.oninput=()=>{it.n=n.value;calc()};g.oninput=()=>{it.g=g.value;calc()};
+r.querySelector('button').onclick=()=>{ings.splice(i,1);renderI()};tb.appendChild(r);});calc();}
+document.getElementById('addIng').onclick=()=>{ings.push({n:'',g:0});renderI()};
+document.getElementById('mode').onchange=e=>{const v=e.target.value;
+document.getElementById('mX').style.display=v==='x'?'':'none';document.getElementById('mT').style.display=v==='total'?'':'none';
+document.getElementById('mP').style.display=v==='pan'?'':'none';calc();};
+['mult','tot','p1','p2'].forEach(id=>document.getElementById(id).oninput=calc);
+renderI();
+
+// 成本計算
+let mats=load('bk-mats',[{n:'細砂糖',w:1000,p:50}]),uses=load('bk-uses',[]);
+const matT=document.getElementById('mat'),useT=document.getElementById('use');
+const per=m=>m&&+m.w?(+m.p||0)/(+m.w):0;
+function renderM(){matT.innerHTML='';mats.forEach((m,i)=>{const r=document.createElement('tr');
+r.innerHTML='<td><input></td><td><input type="number"></td><td><input type="number" step="0.1"></td><td class="res"></td><td><button class="b g" aria-label="刪除">✕</button></td>';
+const [n,w,p]=r.querySelectorAll('input');n.value=m.n;w.value=m.w;p.value=m.p;
+const up=()=>{r.querySelector('.res').textContent=per(m).toFixed(3);save('bk-mats',mats)};
+n.onchange=()=>{m.n=n.value;save('bk-mats',mats);if(costReady&&linkOn())syncCost();else renderU()};w.oninput=()=>{m.w=w.value;up();costCalc()};p.oninput=()=>{m.p=p.value;up();costCalc()};
+r.querySelector('button').onclick=()=>{mats.splice(i,1);save('bk-mats',mats);renderM();renderU()};up();matT.appendChild(r);});}
+function renderU(){useT.innerHTML='';uses.forEach((u,i)=>{const r=document.createElement('tr');
+r.innerHTML='<td><select></select></td><td><input type="number" step="0.1"></td><td class="res"></td><td><button class="b g" aria-label="刪除">✕</button></td>';
+const sel=r.querySelector('select');sel.innerHTML='<option value="">（選擇材料）</option>'+mats.map((m,j)=>'<option value="'+j+'"></option>').join('');
+[...sel.options].slice(1).forEach((o,j)=>o.textContent=mats[j].n||'未命名');
+const idx=mats.findIndex(m=>m.n===u.n);sel.value=idx>=0?idx:'';
+const g=r.querySelector('input');g.value=u.g;
+sel.onchange=()=>{u.n=sel.value===''?'':mats[sel.value].n;costCalc()};g.oninput=()=>{u.g=g.value;costCalc()};
+r.querySelector('button').onclick=()=>{uses.splice(i,1);renderU()};useT.appendChild(r);});costCalc();}
+function costCalc(){let tot=0,miss=[];useT.querySelectorAll('tr').forEach((r,i)=>{const u=uses[i],m=mats.find(x=>x.n===u.n);
+const c=m?per(m)*(+u.g||0):0;tot+=c;if(!m&&(+u.g))miss.push(u.raw||'（未選）');r.querySelector('.res').textContent=m?c.toFixed(2)+' 元':'—';});
+const n=Math.max(1,fv('pcs')||1);document.getElementById('costTot').textContent=tot.toFixed(2)+' 元';
+document.getElementById('costPer').textContent=(tot/n).toFixed(2)+' 元';
+document.getElementById('useNote').textContent=miss.length?'以下沒有對應的購買資訊，未計入成本：'+miss.join('、'):'';
+save('bk-uses',uses);}
+document.getElementById('addMat').onclick=()=>{mats.push({n:'',w:'',p:''});save('bk-mats',mats);renderM();renderU()};
+document.getElementById('addUse').onclick=()=>{uses.push({n:'',g:''});renderU()};
+document.getElementById('pcs').oninput=costCalc;
+function syncCost(){const f=factor();
+uses=ings.filter(i=>i.n||+i.g).map(i=>({n:mats.some(m=>m.n===i.n)?i.n:'',raw:i.n,g:((+i.g||0)*f).toFixed(1)}));renderU()}
+const linkEl=document.getElementById('costLink');const linkOn=()=>linkEl.checked;
+linkEl.checked=load('bk-link',true);linkEl.onchange=()=>{save('bk-link',linkEl.checked);if(linkEl.checked)syncCost()};
+document.getElementById('fromScale').onclick=syncCost;
+renderM();renderU();costReady=true;if(linkOn())syncCost();
+
+// 配方庫
+let recipes=load('bk-recipes',{}),cur=load('bk-cur','');
+const rList=document.getElementById('rList'),rName=document.getElementById('rName'),rMsg=document.getElementById('rMsg'),rDel=document.getElementById('rDel');
+const msg=t=>{rMsg.textContent=t};
+const sv=id=>document.getElementById(id).value;
+function renderR(){const ks=Object.keys(recipes).sort((a,b)=>a.localeCompare(b,'zh-Hant'));
+rList.innerHTML=ks.length?'':'<option value="">（尚無儲存的配方）</option>';
+ks.forEach(k=>{const o=document.createElement('option');o.value=k;o.textContent=k;rList.appendChild(o)});
+if(cur&&recipes[cur])rList.value=cur;rName.value=cur||'';}
+document.getElementById('rSave').onclick=()=>{const n=rName.value.trim();if(!n){msg('請先輸入配方名稱。');rName.focus();return}
+const ex=!!recipes[n];recipes[n]={ings:JSON.parse(JSON.stringify(ings)),mode:sv('mode'),mult:sv('mult'),tot:sv('tot'),p1:sv('p1'),p2:sv('p2'),pcs:sv('pcs')};
+cur=n;save('bk-recipes',recipes);save('bk-cur',cur);renderR();msg((ex?'已更新：':'已儲存：')+n);};
+document.getElementById('rLoad').onclick=()=>{const n=rList.value,r=recipes[n];if(!r)return;
+ings=JSON.parse(JSON.stringify(r.ings));['mode','mult','tot','p1','p2','pcs'].forEach(k=>{if(r[k]!==undefined)document.getElementById(k).value=r[k]});
+document.getElementById('mode').dispatchEvent(new Event('change'));cur=n;save('bk-cur',cur);renderR();renderI();costCalc();msg('已載入：'+n+'，修改後記得按「儲存配方」。');};
+let delArm=0;rDel.onclick=()=>{const n=rList.value;if(!recipes[n])return;
+if(!delArm){delArm=setTimeout(()=>{delArm=0;rDel.textContent='刪除'},3000);rDel.textContent='再按一次確定刪除';return}
+clearTimeout(delArm);delArm=0;rDel.textContent='刪除';delete recipes[n];if(cur===n)cur='';save('bk-recipes',recipes);save('bk-cur',cur);renderR();msg('已刪除：'+n);};
+document.getElementById('rNew').onclick=()=>{ings=[{n:'',g:''}];cur='';save('bk-cur','');document.getElementById('mult').value=1;
+document.getElementById('mode').value='x';document.getElementById('mode').dispatchEvent(new Event('change'));renderR();renderI();msg('已開新配方，輸入材料後取名儲存。');};
+renderR();
+
+// 單位換算
+function conv(){const v=+document.getElementById('cv').value||0,u=+document.getElementById('cu').value,g=+document.getElementById('ci').value;
+document.getElementById('cr').textContent='≈ '+(v*u*g).toFixed(1)+' g';}
+['cv','cu','ci'].forEach(id=>document.getElementById(id).oninput=conv);conv();
+const tc=document.getElementById('tc'),tf=document.getElementById('tf');
+tc.oninput=()=>tf.value=tc.value===''?'':Math.round(tc.value*9/5+32);
+tf.oninput=()=>tc.value=tf.value===''?'':Math.round((tf.value-32)*5/9);tc.oninput();
+</script>
+</body>
+</html>
